@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediAgenda | SaaS Médico</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-heart-pulse"></i> MediAgenda
+            </div>
+            <nav>
+                <a href="#" class="active"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
+                <a href="#"><i class="fa-solid fa-calendar-days"></i> Agenda</a>
+                <a href="#"><i class="fa-solid fa-users"></i> Pacientes</a>
+                <a href="#"><i class="fa-solid fa-file-medical"></i> Historial Clínico</a>
+                <a href="#"><i class="fa-solid fa-microscope"></i> Estudios</a>
+                <a href="#"><i class="fa-solid fa-chart-line"></i> Reportes</a>
+                <a href="#"><i class="fa-solid fa-wallet"></i> Ingresos</a>
+            </nav>
+            <div class="sidebar-footer">
+                <button onclick="abrirModalValidacion()" class="btn-secondary w-100">
+                    <i class="fa-solid fa-check-to-slot"></i> Validar Receta
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header>
+                <div>
+                    <h1>Bienvenida, Dra. Alejandra</h1>
+                    <p class="text-muted" id="current-date"></p>
+                </div>
+                <div class="header-actions">
+                    <button class="icon-btn"><i class="fa-regular fa-bell"></i></button>
+                    <div class="avatar">AR</div>
+                </div>
+            </header>
+
+            <section class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-icon blue"><i class="fa-solid fa-hospital-user"></i></div>
+                    <div class="metric-info">
+                        <h3>Pacientes Hoy</h3>
+                        <h2>12</h2>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon green"><i class="fa-solid fa-money-bill-wave"></i></div>
+                    <div class="metric-info">
+                        <h3>Ingresos del Día</h3>
+                        <h2>$4,500 MXN</h2>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon purple"><i class="fa-solid fa-hand-holding-heart"></i></div>
+                    <div class="metric-info">
+                        <h3>Ranking Humanitario</h3>
+                        <h2>Top 5% <span class="text-sm text-muted">(2 hrs donadas)</span></h2>
+                    </div>
+                </div>
+            </section>
+
+            <section class="agenda-section">
+                <h2>Agenda de Hoy</h2>
+                <div class="timeline" id="agenda-timeline">
+                    </div>
+            </section>
+        </main>
+
+        <aside class="assistant-panel">
+            <div class="assistant-header">
+                <i class="fa-solid fa-robot"></i> Asistente Clínico IA
+            </div>
+            <div class="assistant-body">
+                <label for="symptoms">Ingrese síntomas del paciente:</label>
+                <textarea id="symptoms" placeholder="Ej. Paciente presenta fiebre de 39°, dolor de cabeza severo y fatiga extrema..."></textarea>
+                <button class="btn-primary w-100" onclick="analizarSintomas()">Analizar Síntomas</button>
+
+                <div id="ai-results" class="ai-results hidden">
+                    </div>
+                
+                <hr style="margin: 20px 0; border: 0; border-top: 1px solid #e2e8f0;">
+                
+                <button class="btn-success w-100" onclick="abrirModalReceta()">
+                    <i class="fa-solid fa-file-prescription"></i> Generar Receta PDF
+                </button>
+            </div>
+        </aside>
+    </div>
+
+    <div id="recetaModal" class="modal hidden">
+        <div class="modal-content">
+            <h2>Generar Receta Médica</h2>
+            <input type="text" id="pacienteNombre" placeholder="Nombre del Paciente">
+            <textarea id="medicamentos" placeholder="Medicamentos e indicaciones..."></textarea>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="cerrarModal('recetaModal')">Cancelar</button>
+                <button class="btn-primary" onclick="generarPDF()">Emitir y Firmar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="validacionModal" class="modal hidden">
+        <div class="modal-content">
+            <h2>Validar Receta</h2>
+            <input type="text" id="folioValidar" placeholder="Ingrese el Folio (Ej. RX-123456)">
+            <button class="btn-primary w-100" onclick="validarFolio()">Verificar</button>
+            <div id="resultadoValidacion" class="mt-4"></div>
+            <div class="modal-actions mt-4">
+                <button class="btn-secondary" onclick="cerrarModal('validacionModal')">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="qr-container" style="display: none;"></div>
+
+    <script src="app.js"></script>
+    <script src="receta.js"></script>
+    <section class="metrics-grid">
+    <div class="metric-card">
+        <div class="metric-icon blue"><i class="fa-solid fa-calendar-check"></i></div>
+        <div class="metric-info">
+            <h3>Citas Hoy</h3>
+            <h2 id="stats-citas">0</h2>
+        </div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-icon green"><i class="fa-solid fa-cash-register"></i></div>
+        <div class="metric-info">
+            <h3>Venta del Día</h3>
+            <h2 id="stats-diario">$0.00</h2>
+        </div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-icon purple"><i class="fa-solid fa-chart-line"></i></div>
+        <div class="metric-info">
+            <h3>Proyección Mensual</h3>
+            <h2 id="stats-mensual">$0.00</h2>
+        </div>
+    </div>
+</div>
+</section>
+
+<div id="recetaModal" class="modal hidden">
+    <div class="modal-content" style="max-width: 700px;">
+        <h2>Generar Receta Profesional</h2>
+        <div class="grid-2">
+            <input type="text" id="pacienteNombre" placeholder="Nombre del Paciente">
+            <input type="text" id="diagnosticoIA" placeholder="Diagnóstico (o usar IA)">
+        </div>
+        <textarea id="medicamentos" placeholder="Medicamentos y dosis..."></textarea>
+        <textarea id="estudiosImagen" placeholder="Estudios de imagen sugeridos (Rayos X, RM, etc.)..."></textarea>
+        <div class="modal-actions">
+            <button class="btn-secondary" onclick="cerrarModal('recetaModal')">Cancelar</button>
+            <button class="btn-primary" onclick="generarPDF()">Emitir Receta con QR</button>
+        </div>
+    </div>
+</div>
+</body>
+</html>
